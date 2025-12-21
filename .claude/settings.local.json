@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm create:*)",
+      "Bash(npm install:*)",
+      "Bash(tree:*)",
+      "Bash(cat:*)",
+      "Bash(ls:*)",
+      "Bash(timeout 5 npm run build:*)",
+      "Bash(go run:*)",
+      "Bash(taskkill:*)",
+      "Bash(npm run dev:*)",
+      "Bash(psql:*)",
+      "Bash($env:PGPASSWORD=\"123123\")",
+      "Bash(go get:*)",
+      "Bash(set:*)"
+    ]
+  }
+}
