@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { format } from 'date-fns';
+import { API_BASE_URL } from '../config';
 import ProfileDropdown from './ProfileDropdown';
 import './LogViewer.css';
 
@@ -35,8 +36,8 @@ const LogViewer = ({ user, onLogout }) => {
     setError(null);
     try {
       const url = date
-        ? `http://localhost:8080/api/logs?date=${date}`
-        : 'http://localhost:8080/api/logs';
+        ? `${API_BASE_URL}/api/logs?date=${date}`
+        : `${API_BASE_URL}/api/logs`;
 
       const response = await axios.get(url, getAuthHeaders());
       setLogs(response.data || []);
@@ -76,7 +77,7 @@ const LogViewer = ({ user, onLogout }) => {
     }
 
     try {
-      await axios.delete(`http://localhost:8080/api/logs/delete?id=${id}`, getAuthHeaders());
+      await axios.delete(`${API_BASE_URL}/api/logs/delete?id=${id}`, getAuthHeaders());
       setLogs(logs.filter(log => log.id !== id));
     } catch (err) {
       alert('Ошибка удаления лога: ' + err.message);

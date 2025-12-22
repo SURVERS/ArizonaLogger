@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import './Settings.css';
 
 const Settings = ({ user, setUser, onLogout }) => {
@@ -44,7 +45,7 @@ const Settings = ({ user, setUser, onLogout }) => {
 
     try {
       const response = await axios.put(
-        'http://localhost:8080/api/auth/profile',
+        `${API_BASE_URL}/api/auth/profile`,
         { nickname, avatar_url: avatarUrl, theme },
         getAuthHeaders()
       );
@@ -66,7 +67,7 @@ const Settings = ({ user, setUser, onLogout }) => {
   const handleGetSecretKey = async () => {
     try {
       const response = await axios.get(
-        'http://localhost:8080/api/auth/secret-key',
+        `${API_BASE_URL}/api/auth/secret-key`,
         getAuthHeaders()
       );
       setSecretKey(response.data.secret_key);
@@ -83,7 +84,7 @@ const Settings = ({ user, setUser, onLogout }) => {
 
     try {
       const response = await axios.post(
-        'http://localhost:8080/api/auth/regenerate-key',
+        `${API_BASE_URL}/api/auth/regenerate-key`,
         {},
         getAuthHeaders()
       );

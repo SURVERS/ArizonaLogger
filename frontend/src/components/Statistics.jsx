@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -56,7 +57,7 @@ const Statistics = ({ user, onLogout }) => {
     setError(null);
 
     try {
-      let productsUrl = 'http://localhost:8080/api/statistics/products?';
+      let productsUrl = `${API_BASE_URL}/api/statistics/products?`;
       const params = [];
 
       if (date) params.push(`date=${date}`);
@@ -69,8 +70,8 @@ const Statistics = ({ user, onLogout }) => {
 
       const [productsRes, earningsRes, weeklyRes] = await Promise.all([
         axios.get(productsUrl, authHeaders),
-        axios.get('http://localhost:8080/api/statistics/earnings', authHeaders),
-        axios.get('http://localhost:8080/api/statistics/weekly-breakdown', authHeaders)
+        axios.get(`${API_BASE_URL}/api/statistics/earnings`, authHeaders),
+        axios.get(`${API_BASE_URL}/api/statistics/weekly-breakdown`, authHeaders)
       ]);
 
       setProductStats(productsRes.data || []);
