@@ -27,9 +27,32 @@ function App() {
 
     const refreshInterval = setInterval(() => {
       refreshAccessToken()
-    }, 150000) // 2.5 минуты
+    }, 150000) // 2.5 минуты (токен живёт 3 минуты)
 
     return () => clearInterval(refreshInterval)
+  }, [user])
+
+  // Также обновляем токен при активности пользователя
+  useEffect(() => {
+    if (!user) return
+
+    const handleUserActivity = () => {
+      const lastRefresh = localStorage.getItem('last_token_refresh')
+      const now = Date.now()
+
+      // Если прошло больше 2 минут с последнего обновления
+      if (!lastRefresh || now - parseInt(lastRefresh) > 120000) {
+        refreshAccessToken()
+      }
+    }
+
+    window.addEventListener('click', handleUserActivity)
+    window.addEventListener('keydown', handleUserActivity)
+
+    return () => {
+      window.removeEventListener('click', handleUserActivity)
+      window.removeEventListener('keydown', handleUserActivity)
+    }
   }, [user])
 
   // Применение темы при изменении пользователя
@@ -82,6 +105,7 @@ function App() {
       })
 
       localStorage.setItem('access_token', response.data.access_token)
+      localStorage.setItem('last_token_refresh', Date.now().toString())
 
       // Обновляем данные пользователя
       const userResponse = await axios.get(`${API_BASE_URL}/api/auth/me`, {
@@ -91,8 +115,12 @@ function App() {
       setUser(userResponse.data)
       localStorage.setItem('user', JSON.stringify(userResponse.data))
     } catch (error) {
-      // Refresh token истек
-      handleLogout()
+      // Refresh token истек (30 дней прошло) - только тогда выходим
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        handleLogout()
+      }
+      // Иначе просто логируем ошибку, но НЕ выходим
+      console.error('Token refresh error:', error)
     }
   }
 

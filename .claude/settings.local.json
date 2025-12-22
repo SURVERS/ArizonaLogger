@@ -13,7 +13,12 @@
       "Bash(psql:*)",
       "Bash($env:PGPASSWORD=\"123123\")",
       "Bash(go get:*)",
-      "Bash(set:*)"
+      "Bash(set:*)",
+      "Bash(go mod tidy:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(powershell -Command:*)",
+      "Bash(timeout:*)"
     ]
   }
 }

@@ -453,7 +453,7 @@
   }
 
   .log-card {
-    padding: 14px;
+    padding: 12px;
   }
 
   .log-card:hover {
@@ -464,7 +464,8 @@
   .log-header-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: 6px;
+    margin-bottom: 8px;
   }
 
   .log-time {
@@ -522,21 +523,42 @@
   }
 
   .log-card {
-    padding: 12px;
+    padding: 10px;
     border-radius: 8px;
   }
 
-  .log-nickname {
-    font-size: 0.95rem;
+  .log-header-row {
+    margin-bottom: 6px;
   }
 
-  .log-content {
+  .log-nickname {
     font-size: 0.9rem;
   }
 
+  .log-content {
+    font-size: 0.85rem;
+    padding: 8px 0;
+    line-height: 1.5;
+  }
+
   .log-time-badge {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+  }
+
+  .log-id {
+    font-size: 0.65rem;
+    margin-top: 6px;
+  }
+
+  .log-cumulative-stats {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .cumulative-stat {
     font-size: 0.75rem;
-    padding: 4px 10px;
   }
 }
 
@@ -679,6 +701,52 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* Cumulative Statistics */
+.log-cumulative-stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bg-tertiary);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.log-card:hover .log-cumulative-stats {
+  background: var(--bg-secondary);
+  border-color: var(--accent-primary);
+}
+
+.cumulative-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.cumulative-stat.sold {
+  color: #10b981;
+}
+
+.cumulative-stat.sold svg {
+  color: #10b981;
+}
+
+.cumulative-stat.bought {
+  color: #ef4444;
+}
+
+.cumulative-stat.bought svg {
+  color: #ef4444;
+}
+
+.cumulative-stat span {
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.3px;
 }
 
 /* Log Footer with Actions */

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
+import { validateNickname, validateAvatarUrl, sanitizeInput, containsSqlInjection } from '../utils/validation';
 import './Settings.css';
 
 const Settings = ({ user, setUser, onLogout }) => {
@@ -43,10 +44,35 @@ const Settings = ({ user, setUser, onLogout }) => {
     e.preventDefault();
     setLoading(true);
 
+    // Валидация никнейма
+    if (!validateNickname(nickname)) {
+      showMessage('error', 'Неверный формат никнейма. Используйте формат: Nick_Name');
+      setLoading(false);
+      return;
+    }
+
+    // Валидация URL аватара
+    if (avatarUrl && !validateAvatarUrl(avatarUrl)) {
+      showMessage('error', 'Недопустимый URL аватара');
+      setLoading(false);
+      return;
+    }
+
+    // Проверка на SQL инъекции
+    if (containsSqlInjection(nickname) || containsSqlInjection(avatarUrl)) {
+      showMessage('error', 'Обнаружены недопустимые символы');
+      setLoading(false);
+      return;
+    }
+
     try {
       const response = await axios.put(
         `${API_BASE_URL}/api/auth/profile`,
-        { nickname, avatar_url: avatarUrl, theme },
+        {
+          nickname: sanitizeInput(nickname),
+          avatar_url: avatarUrl, // URL не санитизируем, только валидируем
+          theme
+        },
         getAuthHeaders()
       );
 

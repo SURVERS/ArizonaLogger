@@ -179,17 +179,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Генерируем новый секретный ключ для следующего входа
-	newSecretKey := GenerateSecretKey()
-	_, err = database.Pool.Exec(context.Background(),
-		`UPDATE users SET secret_key = $1, updated_at = NOW() WHERE id = $2`,
-		newSecretKey, user.ID)
-
-	if err != nil {
-		http.Error(w, "Ошибка обновления секретного ключа", http.StatusInternalServerError)
-		return
-	}
-
 	// Не отправляем секретный ключ в ответе
 	user.SecretKey = ""
 

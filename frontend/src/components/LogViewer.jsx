@@ -26,6 +26,64 @@ const LogViewer = ({ user, onLogout }) => {
     };
   };
 
+  // Функция парсинга лога для извлечения информации о транзакции
+  const parseLog = (textlog) => {
+    // Формат: [19:45:10] Kevin_Klemm купил "Опыт депозита (4 шт.)" за $1040000
+    const buyPattern = /купил.*за \$(\d+)/;
+    const sellPattern = /продал.*за \$(\d+)/;
+
+    const buyMatch = textlog.match(buyPattern);
+    const sellMatch = textlog.match(sellPattern);
+
+    if (buyMatch) {
+      return { type: 'buy', amount: parseInt(buyMatch[1]) };
+    } else if (sellMatch) {
+      return { type: 'sell', amount: parseInt(sellMatch[1]) };
+    }
+
+    return null;
+  };
+
+  const filteredLogs = useMemo(() => {
+    if (!searchTerm) return logs;
+    const searchLower = searchTerm.toLowerCase();
+    return logs.filter(log =>
+      log.nickname?.toLowerCase().includes(searchLower) ||
+      log.textlog?.toLowerCase().includes(searchLower)
+    );
+  }, [logs, searchTerm]);
+
+  // Вычисление накопительной статистики
+  const calculateCumulativeStats = useMemo(() => {
+    const stats = [];
+    let totalSold = 0;
+    let totalBought = 0;
+
+    // Обрабатываем логи в обратном порядке (от старых к новым)
+    const reversedLogs = [...filteredLogs].reverse();
+
+    reversedLogs.forEach((log) => {
+      const parsed = parseLog(log.textlog);
+
+      if (parsed) {
+        if (parsed.type === 'sell') {
+          totalSold += parsed.amount;
+        } else if (parsed.type === 'buy') {
+          totalBought += parsed.amount;
+        }
+      }
+
+      stats.push({
+        logId: log.id,
+        totalSold,
+        totalBought
+      });
+    });
+
+    // Возвращаем в исходном порядке
+    return stats.reverse();
+  }, [filteredLogs]);
+
   const fetchLogs = async (date = '') => {
     // Убираем setLoading при обновлении, чтобы избежать мигания
     const isInitialLoad = logs.length === 0;
@@ -93,15 +151,6 @@ const LogViewer = ({ user, onLogout }) => {
       setTimeout(() => setCopiedId(null), 2000);
     });
   };
-
-  const filteredLogs = useMemo(() => {
-    if (!searchTerm) return logs;
-    const searchLower = searchTerm.toLowerCase();
-    return logs.filter(log =>
-      log.nickname?.toLowerCase().includes(searchLower) ||
-      log.textlog?.toLowerCase().includes(searchLower)
-    );
-  }, [logs, searchTerm]);
 
   const extractTime = (text) => {
     const timeMatch = text.match(/\[(\d{2}:\d{2}:\d{2})\]/);
@@ -263,9 +312,10 @@ const LogViewer = ({ user, onLogout }) => {
 
       {filteredLogs.length > 0 && (
         <div className="logs-container">
-          {filteredLogs.map((log) => {
+          {filteredLogs.map((log, index) => {
             const logTime = extractTime(log.textlog);
             const cleanText = removeTimeFromText(log.textlog);
+            const cumulativeStats = calculateCumulativeStats[index];
 
             return (
               <div key={log.id} className="log-card">
@@ -283,6 +333,23 @@ const LogViewer = ({ user, onLogout }) => {
                   </div>
                 </div>
                 <div className="log-content">{cleanText}</div>
+                {cumulativeStats && (
+                  <div className="log-cumulative-stats">
+                    <div className="cumulative-stat sold">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                      </svg>
+                      <span>Продали за день: ${cumulativeStats.totalSold.toLocaleString()}</span>
+                    </div>
+                    <div className="cumulative-stat bought">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                        <polyline points="17 6 23 6 23 12"/>
+                      </svg>
+                      <span>Скупили за сегодня: ${cumulativeStats.totalBought.toLocaleString()}</span>
+                    </div>
+                  </div>
+                )}
                 <div className="log-footer">
                   <div className="log-id">ID: {log.id}</div>
                   <div className="log-actions">

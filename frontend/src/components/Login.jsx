@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
+import { validateNickname, validatePassword, sanitizeInput, containsSqlInjection } from '../utils/validation';
 import './Login.css';
 
 const Login = ({ onLoginSuccess }) => {
@@ -14,10 +15,31 @@ const Login = ({ onLoginSuccess }) => {
     setError('');
     setLoading(true);
 
+    // Валидация никнейма
+    if (!validateNickname(nickname)) {
+      setError('Неверный формат никнейма. Используйте формат: Nick_Name');
+      setLoading(false);
+      return;
+    }
+
+    // Валидация пароля
+    if (!validatePassword(secretKey)) {
+      setError('Пароль должен содержать минимум 6 символов');
+      setLoading(false);
+      return;
+    }
+
+    // Проверка на SQL инъекции
+    if (containsSqlInjection(nickname) || containsSqlInjection(secretKey)) {
+      setError('Обнаружены недопустимые символы');
+      setLoading(false);
+      return;
+    }
+
     try {
       const response = await axios.post(`${API_BASE_URL}/api/auth/login`, {
-        nickname,
-        secret_key: secretKey
+        nickname: sanitizeInput(nickname),
+        secret_key: sanitizeInput(secretKey)
       });
 
       const { access_token, refresh_token, user } = response.data;
@@ -109,9 +131,6 @@ const Login = ({ onLoginSuccess }) => {
             <li>Survers_NeFam - SK-8f3e9a2b4c6d1e7f9a0b3c5d8e1f4a7b</li>
             <li>Egorka_Ozon - SK-2d7a9e4f1b8c3d5e6f0a2b4c7d9e1f3a</li>
           </ul>
-          <p className="warning">
-            ⚠️ После входа будет сгенерирован новый секретный ключ для следующей авторизации
-          </p>
         </div>
       </div>
     </div>

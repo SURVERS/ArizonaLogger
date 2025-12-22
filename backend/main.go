@@ -1,6 +1,7 @@
 package main
 
 import (
+	"backend/config"
 	"backend/database"
 	"backend/handlers"
 	"backend/middleware"
@@ -12,9 +13,17 @@ import (
 )
 
 func main() {
+	// Загружаем конфигурацию
+	if err := config.LoadConfig(); err != nil {
+		log.Fatal("Ошибка загрузки конфигурации:", err)
+	}
+
+	cfg := config.AppConfig
+
 	r := mux.NewRouter()
-	connString := "postgres://postgres:123123@localhost:5432/arizonalogger_db?sslmode=disable"
-	_, err := database.Connect(connString)
+
+	// Подключаемся к БД используя конфигурацию
+	_, err := database.Connect(cfg.GetDatabaseURL())
 	if err != nil {
 		log.Fatal("Ошибка подключения к БД:", err)
 	}
@@ -45,6 +54,20 @@ func main() {
 
 	http.Handle("/", r)
 
-	fmt.Println("Server started to http://0.0.0.0:8080/")
-	http.ListenAndServe("0.0.0.0:8080", nil)
+	// Выводим информацию о запуске сервера
+	serverAddr := cfg.GetServerAddress()
+	publicURL := cfg.GetPublicURL()
+
+	fmt.Printf("╔════════════════════════════════════════════════════════╗\n")
+	fmt.Printf("║          Arizona Logger - Backend Server              ║\n")
+	fmt.Printf("╠════════════════════════════════════════════════════════╣\n")
+	fmt.Printf("║ Mode:       %-43s║\n", cfg.ServerType)
+	fmt.Printf("║ Listening:  %-43s║\n", serverAddr)
+	fmt.Printf("║ Public URL: %-43s║\n", publicURL)
+	fmt.Printf("║ Database:   %-43s║\n", cfg.DBName)
+	fmt.Printf("╚════════════════════════════════════════════════════════╝\n")
+
+	if err := http.ListenAndServe(serverAddr, nil); err != nil {
+		log.Fatal("Ошибка запуска сервера:", err)
+	}
 }

@@ -249,7 +249,7 @@ const Statistics = ({ user, onLogout }) => {
                 </svg>
               </div>
               <div className="card-content">
-                <h3>Заработок за день</h3>
+                <h3>{transactionType === 'buy' ? 'Потрачено за сегодня' : 'Заработок за день'}</h3>
                 <p className="amount">{formatCurrency(earnings.daily)}</p>
               </div>
             </div>
@@ -262,7 +262,7 @@ const Statistics = ({ user, onLogout }) => {
                 </svg>
               </div>
               <div className="card-content">
-                <h3>Заработок за неделю</h3>
+                <h3>{transactionType === 'buy' ? 'Потрачено за неделю' : 'Заработок за неделю'}</h3>
                 <p className="amount">{formatCurrency(earnings.weekly)}</p>
               </div>
             </div>
