@@ -53,7 +53,7 @@ func ParseProductFromLog(textlog string) (productName string, quantity int, pric
 		fullProductName = matches[1]
 		priceStr := strings.ReplaceAll(matches[2], ",", "")
 		price, _ = strconv.ParseFloat(priceStr, 64)
-		transactionType = "sell" // "купил" означает что пользователь продал
+		transactionType = "buy" // "купил" означает что пользователь купил (расход)
 
 		// Извлекаем название товара и количество
 		productName, quantity = extractProductNameAndQuantity(fullProductName)
@@ -64,7 +64,7 @@ func ParseProductFromLog(textlog string) (productName string, quantity int, pric
 		fullProductName = matches[1]
 		priceStr := strings.ReplaceAll(matches[2], ",", "")
 		price, _ = strconv.ParseFloat(priceStr, 64)
-		transactionType = "buy" // "продал" означает что пользователь купил
+		transactionType = "sell" // "продал" означает что пользователь продал (доход)
 
 		// Извлекаем название товара и количество
 		productName, quantity = extractProductNameAndQuantity(fullProductName)
@@ -232,6 +232,9 @@ func GetEarningsStatsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Получаем параметр type из query (buy, sell, или пусто для всех)
+	typeParam := r.URL.Query().Get("type")
+
 	now := time.Now()
 	today := now.Format("2006-01-02")
 	weekAgo := now.AddDate(0, 0, -7).Format("2006-01-02")
@@ -254,8 +257,21 @@ func GetEarningsStatsHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		_, _, price, transactionType, ok := ParseProductFromLog(textlog)
-		if ok && transactionType == "sell" {
-			dailyEarnings += price
+		if !ok {
+			continue
+		}
+
+		// Если typeParam пустой - считаем только продажи (доход)
+		// Если typeParam = "sell" - считаем продажи
+		// Если typeParam = "buy" - считаем покупки
+		if typeParam == "" || typeParam == "sell" {
+			if transactionType == "sell" {
+				dailyEarnings += price
+			}
+		} else if typeParam == "buy" {
+			if transactionType == "buy" {
+				dailyEarnings += price
+			}
 		}
 	}
 
@@ -277,8 +293,19 @@ func GetEarningsStatsHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		_, _, price, transactionType, ok := ParseProductFromLog(textlog)
-		if ok && transactionType == "sell" {
-			weeklyEarnings += price
+		if !ok {
+			continue
+		}
+
+		// Аналогично для недельной статистики
+		if typeParam == "" || typeParam == "sell" {
+			if transactionType == "sell" {
+				weeklyEarnings += price
+			}
+		} else if typeParam == "buy" {
+			if transactionType == "buy" {
+				weeklyEarnings += price
+			}
 		}
 	}
 
@@ -308,6 +335,9 @@ func GetWeeklyBreakdownHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Не авторизован", http.StatusUnauthorized)
 		return
 	}
+
+	// Получаем параметр type из query (buy, sell, или пусто для всех)
+	typeParam := r.URL.Query().Get("type")
 
 	now := time.Now()
 
@@ -347,8 +377,19 @@ func GetWeeklyBreakdownHandler(w http.ResponseWriter, r *http.Request) {
 			}
 
 			_, _, price, transactionType, ok := ParseProductFromLog(textlog)
-			if ok && transactionType == "sell" {
-				dayEarnings += price
+			if !ok {
+				continue
+			}
+
+			// Аналогично GetEarningsStatsHandler
+			if typeParam == "" || typeParam == "sell" {
+				if transactionType == "sell" {
+					dayEarnings += price
+				}
+			} else if typeParam == "buy" {
+				if transactionType == "buy" {
+					dayEarnings += price
+				}
 			}
 		}
 		rows.Close()

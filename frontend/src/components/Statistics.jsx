@@ -68,10 +68,18 @@ const Statistics = ({ user, onLogout }) => {
 
       const authHeaders = getAuthHeaders();
 
+      let earningsUrl = `${API_BASE_URL}/api/statistics/earnings`;
+      let weeklyUrl = `${API_BASE_URL}/api/statistics/weekly-breakdown`;
+
+      if (type) {
+        earningsUrl += `?type=${type}`;
+        weeklyUrl += `?type=${type}`;
+      }
+
       const [productsRes, earningsRes, weeklyRes] = await Promise.all([
         axios.get(productsUrl, authHeaders),
-        axios.get(`${API_BASE_URL}/api/statistics/earnings`, authHeaders),
-        axios.get(`${API_BASE_URL}/api/statistics/weekly-breakdown`, authHeaders)
+        axios.get(earningsUrl, authHeaders),
+        axios.get(weeklyUrl, authHeaders)
       ]);
 
       setProductStats(productsRes.data || []);

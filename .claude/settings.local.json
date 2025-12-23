@@ -18,7 +18,8 @@
       "Bash(netstat:*)",
       "Bash(findstr:*)",
       "Bash(powershell -Command:*)",
-      "Bash(timeout:*)"
+      "Bash(timeout:*)",
+      "Bash(del:*)"
     ]
   }
 }
