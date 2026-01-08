@@ -1,6 +1,6 @@
 # Arizona Logger
 
-Современная система мониторинга логов с красивым темным интерфейсом в стиле тёмной темы.
+Современная система мониторинга логов со статистикой продаж/покупок. Создан данный проект специально для "Arizona RP"
 
 ![Arizona Logger](https://img.shields.io/badge/Status-Ready-green)
 ![Go](https://img.shields.io/badge/Go-1.21-blue)
